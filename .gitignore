@@ -1,0 +1,16 @@
+# Credenciales (nunca se suben)
+.env
+
+# Backend Java / Maven
+backend/target/
+*.class
+*.log
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
