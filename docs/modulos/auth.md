@@ -62,6 +62,12 @@ Las tablas siguientes son las únicas fuentes de datos consideradas por este mó
 | `ip` | Registra la dirección IP asociada a la sesión. |
 | `dispositivo` | Registra el dispositivo asociado a la sesión. |
 
+La IP se obtiene de `request.getRemoteAddr()`. No se debe confiar en
+`X-Forwarded-For` sin configurar previamente un proxy de confianza. El
+`User-Agent` se guarda recortado a 150 caracteres y puede quedar en `NULL`
+si la cabecera no llega. Ambos datos son opcionales y no deben impedir el
+login.
+
 ### `codigos_verificacion`
 
 | Columna | Uso en autenticación |
