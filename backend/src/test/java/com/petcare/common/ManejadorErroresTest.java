@@ -9,9 +9,31 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import com.petcare.common.excepciones.ReglaNegocioException;
+
 class ManejadorErroresTest {
 
 	private final ManejadorErrores manejadorErrores = new ManejadorErrores();
+
+	@Test
+	void reglaNegocioExistenteSigueDevolviendo422() {
+		ResponseEntity<?> respuesta = manejadorErrores.manejarReglaNegocio(
+				new ReglaNegocioException("Regla inválida"));
+
+		assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+		assertThat(respuesta.getBody())
+				.isEqualTo(java.util.Map.of("error", "Regla inválida"));
+	}
+
+	@Test
+	void reglaNegocioConEstado409Devuelve409() {
+		ResponseEntity<?> respuesta = manejadorErrores.manejarReglaNegocio(
+				new ReglaNegocioException("Duplicado", 409));
+
+		assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+		assertThat(respuesta.getBody())
+				.isEqualTo(java.util.Map.of("error", "Duplicado"));
+	}
 
 	@Test
 	void traduceSqlState45000A422ConMensajeDeNegocio() {

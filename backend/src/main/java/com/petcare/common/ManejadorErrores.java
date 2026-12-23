@@ -34,7 +34,9 @@ public class ManejadorErrores {
 
 	@ExceptionHandler(ReglaNegocioException.class)
 	public ResponseEntity<Map<String, String>> manejarReglaNegocio(ReglaNegocioException excepcion) {
-		return responder(HttpStatus.UNPROCESSABLE_CONTENT, excepcion.getMessage());
+		return responder(
+				HttpStatus.valueOf(excepcion.getCodigoEstado()),
+				excepcion.getMessage());
 	}
 
 	@ExceptionHandler(NoAutenticadoException.class)

@@ -333,6 +333,10 @@ El trigger actual no registra inserciones. Por ello, una creación no genera
 fila de historial mediante `trg_mascotas_hau`; la edición y la eliminación
 lógica sí generan una actualización.
 
+La fecha de alta se conserva en `mascotas.created_at`; esa columna se llena
+por la base al crear la mascota. El alta no genera una fila en
+`historial_cambios`.
+
 ## 10. Respuestas y errores
 
 Todas las respuestas de error usan:
@@ -499,8 +503,8 @@ Las pruebas no usan la base real.
 
 ## 13. Pendientes de confirmación
 
-- No quedan pendientes de confirmación para el alcance definido en este
-  documento.
+- El permiso del catálogo `mascotas.gestionar_propias` es provisional.
+  Debe revisarse posteriormente antes de aprobar el contrato definitivo.
 
 ## 14. Fuera de alcance
 
