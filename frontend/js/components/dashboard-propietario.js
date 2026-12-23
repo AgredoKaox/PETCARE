@@ -16,6 +16,8 @@ const TEXTOS = {
   }
 };
 
+const listenersDashboard = new WeakMap();
+
 export async function inicializarDashboardPropietario(contenedor, token) {
   if (!contenedor) {
     return;
@@ -35,6 +37,22 @@ export async function inicializarDashboardPropietario(contenedor, token) {
       `[data-dashboard-etiqueta="${clave}"]`);
     etiqueta.textContent = texto;
   });
+
+  if (!listenersDashboard.has(contenedor)) {
+    const listener = () => {
+      actualizarDashboard(contenedor, token);
+    };
+    window.addEventListener('mascotas-cambiadas', listener);
+    listenersDashboard.set(contenedor, listener);
+  }
+
+  await actualizarDashboard(contenedor, token);
+}
+
+async function actualizarDashboard(contenedor, token) {
+  const carga = contenedor.querySelector('[data-dashboard-carga]');
+  const error = contenedor.querySelector('[data-dashboard-error]');
+  const datos = contenedor.querySelector('[data-dashboard-datos]');
 
   carga.hidden = false;
   error.hidden = true;

@@ -91,6 +91,7 @@ export async function inicializarMascotas(contenedor, token) {
       alGuardar: async () => {
         formulario.hidden = true;
         await cargarMascotas();
+        window.dispatchEvent(new CustomEvent('mascotas-cambiadas'));
       },
       alCancelar: () => {
         formulario.hidden = true;
@@ -107,6 +108,7 @@ export async function inicializarMascotas(contenedor, token) {
     try {
       await borrarMascota(token, mascota.id);
       await cargarMascotas();
+      window.dispatchEvent(new CustomEvent('mascotas-cambiadas'));
     } catch (errorSolicitud) {
       manejarError(errorSolicitud, error);
     }
