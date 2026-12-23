@@ -177,9 +177,9 @@ Estas reglas pertenecen al backend. La base de datos no debe implementar el bloq
 | Bloqueo vigente | Si `bloqueado_hasta` es mayor que la hora actual, responder con error sin comparar la contraseña. |
 | Usuario eliminado | Si `deleted_at` no es `NULL`, el usuario no puede iniciar sesión. |
 | Sesión vencida o cerrada | Una sesión con `expira_en` vencida o `cerrada_en` distinto de `NULL` recibe HTTP 401. |
-| Cierre por inactividad | Si `ultima_actividad` supera el tiempo configurable, cerrar la sesión y registrar `cierre_inactividad` en `auditoria`. |
+| Cierre por inactividad | Si `ultima_actividad` supera 30 minutos de inactividad configurable, cerrar la sesión y registrar `cierre_inactividad` en `auditoria`. |
 | Contraseñas | Comparar con BCrypt; nunca guardar ni registrar contraseñas en claro. |
-| Tokens | Generar token opaco, guardar solo su hash SHA-256 y devolver el token una sola vez. |
+| Tokens | Generar token opaco con una expiración de 8 horas, guardar solo su hash SHA-256 y devolver el token una sola vez. |
 | Permisos | Cargar permisos desde `vista_permisos_rol` según el rol de la sesión. |
 
 El cierre por inactividad se describe aquí, pero no se implementa en esta tarea.
@@ -226,10 +226,7 @@ No se deben devolver:
 
 ## 8. Pendientes de confirmación
 
-- Confirmar los valores de 5 intentos y 15 minutos contra el equipo. Ambos están marcados como requisitos de esta tarea y deben considerarse pendientes de confirmación.
-- Confirmar el tiempo configurable de cierre por inactividad.
-- Confirmar la duración de expiración de los tokens.
-- Confirmar la estructura exacta de las respuestas JSON de login y sesión.
+- Confirmar la estructura exacta de las respuestas JSON de login, logout y sesión. El documento actual no contiene una sección de respuestas ni un ejemplo JSON.
 - Confirmar el documento oficial de requisitos. `docs/requisitos.md` no existe en el repositorio actual y tampoco se encontró un PDF.
 
 ## 9. Fase posterior
