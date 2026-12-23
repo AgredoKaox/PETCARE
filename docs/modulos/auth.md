@@ -190,6 +190,25 @@ Estas reglas pertenecen al backend. La base de datos no debe implementar el bloq
 
 El cierre por inactividad se describe aquí, pero no se implementa en esta tarea.
 
+### 5.1 Transacciones de intentos fallidos
+
+La excepción `NoAutenticadoException` revierte la transacción principal de
+`IniciarSesionService`. Por ello, el registro de un intento fallido no se
+realiza en esa transacción.
+
+`RegistrarIntentoFallidoService` es un bean separado y ejecuta su método con
+`@Transactional(propagation = Propagation.REQUIRES_NEW)`. Dentro de esa
+transacción nueva:
+
+- carga el usuario por `id` mediante `UsuarioRepository`;
+- incrementa `intentos_fallidos`;
+- al quinto intento, fija `bloqueado_hasta` en la hora actual más 15 minutos;
+- llama explícitamente a `usuarioRepository.save(usuario)`;
+- registra `login_fallido` y, en el quinto intento, `bloqueo_temporal`.
+
+`IniciarSesionService` llama al nuevo servicio cuando la contraseña es
+incorrecta y luego lanza `NoAutenticadoException`. No se usa `noRollbackFor`.
+
 ## 6. Mensajes de error
 
 Los mensajes deben ser genéricos y no revelar detalles técnicos ni si el correo existe.

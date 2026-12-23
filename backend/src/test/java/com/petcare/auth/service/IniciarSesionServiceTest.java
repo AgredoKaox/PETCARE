@@ -44,6 +44,8 @@ class IniciarSesionServiceTest {
 	private GeneradorTokenSesionService generadorTokenSesionService;
 	@Mock
 	private RegistrarAuditoriaService registrarAuditoriaService;
+	@Mock
+	private RegistrarIntentoFallidoService registrarIntentoFallidoService;
 
 	private IniciarSesionService service;
 	private final Clock clock = Clock.fixed(
@@ -57,6 +59,7 @@ class IniciarSesionServiceTest {
 				passwordEncoder,
 				generadorTokenSesionService,
 				registrarAuditoriaService,
+				registrarIntentoFallidoService,
 				new ConfiguracionSesionProperties(30, 8),
 				clock);
 	}
@@ -97,7 +100,6 @@ class IniciarSesionServiceTest {
 		when(usuario.getBloqueadoHasta()).thenReturn(null);
 		when(usuario.getPasswordHash()).thenReturn("hash-bcrypt");
 		when(passwordEncoder.matches("incorrecta", "hash-bcrypt")).thenReturn(false);
-		when(usuario.getIntentosFallidos()).thenReturn((short) 5);
 		when(usuario.getId()).thenReturn(1L);
 
 		assertThatThrownBy(() -> service.iniciar(
@@ -106,12 +108,6 @@ class IniciarSesionServiceTest {
 				.isInstanceOf(NoAutenticadoException.class)
 				.hasMessage("Correo o contraseña incorrectos");
 
-		verify(usuario).registrarIntentoFallido();
-		verify(usuario).establecerBloqueadoHasta(
-				LocalDateTime.now(clock).plusMinutes(15));
-		verify(registrarAuditoriaService).registrar(
-				1L, "login_fallido", "usuarios", 1L);
-		verify(registrarAuditoriaService).registrar(
-				1L, "bloqueo_temporal", "usuarios", 1L);
+		verify(registrarIntentoFallidoService).registrar(1L);
 	}
 }

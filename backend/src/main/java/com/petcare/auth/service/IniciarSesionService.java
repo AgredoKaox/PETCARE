@@ -2,7 +2,6 @@ package com.petcare.auth.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.Duration;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,14 +21,13 @@ import com.petcare.common.excepciones.NoAutenticadoException;
 public class IniciarSesionService {
 
 	private static final String MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos";
-	private static final int MAX_INTENTOS_BLOQUEO = 5;
-	private static final Duration DURACION_BLOQUEO = Duration.ofMinutes(15);
 
 	private final UsuarioRepository usuarioRepository;
 	private final SesionRepository sesionRepository;
 	private final BCryptPasswordEncoder passwordEncoder;
 	private final GeneradorTokenSesionService generadorTokenSesionService;
 	private final RegistrarAuditoriaService registrarAuditoriaService;
+	private final RegistrarIntentoFallidoService registrarIntentoFallidoService;
 	private final ConfiguracionSesionProperties configuracionSesion;
 	private final Clock clock;
 
@@ -37,12 +35,14 @@ public class IniciarSesionService {
 			SesionRepository sesionRepository, BCryptPasswordEncoder passwordEncoder,
 			GeneradorTokenSesionService generadorTokenSesionService,
 			RegistrarAuditoriaService registrarAuditoriaService,
+			RegistrarIntentoFallidoService registrarIntentoFallidoService,
 			ConfiguracionSesionProperties configuracionSesion, Clock clock) {
 		this.usuarioRepository = usuarioRepository;
 		this.sesionRepository = sesionRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.generadorTokenSesionService = generadorTokenSesionService;
 		this.registrarAuditoriaService = registrarAuditoriaService;
+		this.registrarIntentoFallidoService = registrarIntentoFallidoService;
 		this.configuracionSesion = configuracionSesion;
 		this.clock = clock;
 	}
@@ -79,7 +79,7 @@ public class IniciarSesionService {
 		}
 
 		if (!passwordEncoder.matches(solicitud.password(), usuario.getPasswordHash())) {
-			registrarIntentoFallido(usuario, ahora);
+			registrarIntentoFallidoService.registrar(usuario.getId());
 			throw new NoAutenticadoException(MENSAJE_CREDENCIALES);
 		}
 
@@ -103,15 +103,4 @@ public class IniciarSesionService {
 		return new LoginResponse(token);
 	}
 
-	private void registrarIntentoFallido(Usuario usuario, LocalDateTime ahora) {
-		usuario.registrarIntentoFallido();
-		registrarAuditoriaService.registrar(
-				usuario.getId(), "login_fallido", "usuarios", usuario.getId());
-
-		if (usuario.getIntentosFallidos() >= MAX_INTENTOS_BLOQUEO) {
-			usuario.establecerBloqueadoHasta(ahora.plus(DURACION_BLOQUEO));
-			registrarAuditoriaService.registrar(
-					usuario.getId(), "bloqueo_temporal", "usuarios", usuario.getId());
-		}
-	}
 }
