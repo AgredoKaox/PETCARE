@@ -1,0 +1,52 @@
+.formulario-mascota {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: #2E7D5B;
+  background-color: white;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.formulario-mascota__campo {
+  display: grid;
+  gap: 0.5rem;
+  color: #2E7D5B;
+}
+
+.formulario-mascota__etiqueta {
+  color: #2E7D5B;
+}
+
+.formulario-mascota__entrada {
+  width: 100%;
+  padding: 0.75rem;
+  color: #2E7D5B;
+  background-color: #FAF7F2;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.formulario-mascota__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.formulario-mascota__boton {
+  padding: 0.75rem 1rem;
+  color: white;
+  background-color: #2E7D5B;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.formulario-mascota--crear,
+.formulario-mascota--editar {
+  background-color: white;
+}
+
+.formulario-mascota--error {
+  border-color: #2E7D5B;
+}

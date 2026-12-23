@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="../css/layout/layout.css">
   <link rel="stylesheet" href="../components/cabecera-panel.css">
   <link rel="stylesheet" href="../components/dashboard-usuario.css">
+  <link rel="stylesheet" href="../components/mascotas.css">
+  <link rel="stylesheet" href="../components/formulario-mascota.css">
+  <link rel="stylesheet" href="../components/confirmacion-eliminacion.css">
 </head>
 <body>
   <header class="cabecera-panel" data-cabecera-panel>
@@ -78,6 +81,8 @@
         </article>
       </div>
     </section>
+
+    <section data-mascotas-contenedor></section>
   </main>
 
   <script type="module">
@@ -93,12 +98,16 @@
       inicializarDashboardPropietario
     } from '../js/components/dashboard-propietario.js';
     import {
+      inicializarMascotas
+    } from '../js/components/mascotas.js';
+    import {
       obtenerMensajeError
     } from '../js/utils/mensajes.js';
 
     const cabecera = document.querySelector('[data-cabecera-panel]');
     const mensaje = document.querySelector('[data-mensaje-panel]');
     const dashboard = document.querySelector('[data-dashboard-usuario]');
+    const mascotas = document.querySelector('[data-mascotas-contenedor]');
     const token = obtenerToken();
 
     if (!token) {
@@ -113,6 +122,7 @@
         if (sesion.permisos.includes('dashboard.ver_propio')) {
           await inicializarDashboardPropietario(dashboard, token);
         }
+        await inicializarMascotas(mascotas, token);
       } catch (error) {
         if (error.status === 401) {
           borrarToken();

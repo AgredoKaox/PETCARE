@@ -1,0 +1,52 @@
+.confirmacion-eliminacion {
+  padding: 0;
+  color: #2E7D5B;
+  background-color: #FAF7F2;
+  border: 0;
+}
+
+.confirmacion-eliminacion__dialogo {
+  padding: 1.5rem;
+  color: #2E7D5B;
+  background-color: white;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.confirmacion-eliminacion__titulo {
+  margin: 0;
+  color: #2E7D5B;
+}
+
+.confirmacion-eliminacion__texto {
+  margin: 1rem 0;
+  color: #2E7D5B;
+}
+
+.confirmacion-eliminacion__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.confirmacion-eliminacion__boton {
+  padding: 0.75rem 1rem;
+  color: #2E7D5B;
+  background-color: white;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.confirmacion-eliminacion__boton--peligro {
+  color: white;
+  background-color: #2E7D5B;
+}
+
+.confirmacion-eliminacion--visible {
+  display: block;
+}
+
+.confirmacion-eliminacion--peligro {
+  background-color: #FAF7F2;
+}

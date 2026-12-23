@@ -15,4 +15,6 @@ backend/target/
 .DS_Store
 Thumbs.db
 
+referencia-antigua/*.bak
 referencia-antigua/
+*.bak

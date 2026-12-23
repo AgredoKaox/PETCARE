@@ -1,0 +1,79 @@
+.mascotas {
+  padding: 1.5rem;
+  color: #2E7D5B;
+  background-color: #FAF7F2;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.mascotas__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mascotas__titulo {
+  margin: 0;
+  color: #2E7D5B;
+}
+
+.mascotas__acciones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.mascotas__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.mascotas__tarjeta {
+  padding: 1rem;
+  color: #2E7D5B;
+  background-color: white;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.mascotas__nombre {
+  margin: 0;
+  color: #2E7D5B;
+}
+
+.mascotas__dato {
+  margin: 0.5rem 0 0;
+  color: #2E7D5B;
+}
+
+.mascotas__estado {
+  margin: 1rem 0 0;
+  padding: 1rem;
+  color: #2E7D5B;
+  background-color: white;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+}
+
+.mascotas__boton {
+  padding: 0.75rem 1rem;
+  color: white;
+  background-color: #2E7D5B;
+  border: 1px solid #2E7D5B;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.mascotas__boton--eliminar {
+  color: #2E7D5B;
+  background-color: white;
+}
+
+.mascotas--cargando,
+.mascotas--vacio,
+.mascotas--error,
+.mascotas--lista {
+  background-color: #FAF7F2;
+}
