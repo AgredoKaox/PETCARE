@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión — PetCare</title>
+  <link rel="stylesheet" href="./css/base/variables.css">
+  <link rel="stylesheet" href="./css/base/reset.css">
+  <link rel="stylesheet" href="./css/layout/layout.css">
+  <link rel="stylesheet" href="./components/formulario-login.css">
+  <script type="module" src="./js/components/formulario-login.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <main id="contenido" class="layout-login">
+    <section class="formulario-login" aria-labelledby="titulo-login" data-formulario-login>
+      <header class="formulario-login__encabezado">
+        <img class="formulario-login__marca" src="./assets/images/logo-petcare.svg" alt="PetCare, Salud Animal" width="180" height="48">
+        <h1 id="titulo-login" class="formulario-login__titulo">Iniciar sesión</h1>
+        <p class="formulario-login__subtitulo">Plataforma de gestión de salud animal</p>
+      </header>
+
+      <div class="formulario-login__aviso" role="status" data-aviso-login>
+        <span class="formulario-login__aviso-punto" aria-hidden="true"></span>
+        <p class="formulario-login__aviso-texto">Ingresa tus credenciales para acceder a tu panel.</p>
+      </div>
+
+      <form class="formulario-login__formulario" novalidate>
+        <div class="formulario-login__campo">
+          <label class="formulario-login__etiqueta" for="correo">Correo electrónico</label>
+          <div class="formulario-login__control">
+            <img class="formulario-login__icono" src="./assets/images/icons/email.svg" alt="" aria-hidden="true" width="20" height="20">
+            <input class="formulario-login__entrada" id="correo" name="correo" type="email" autocomplete="email" required>
+          </div>
+          <span class="formulario-login__error" data-error-campo="correo" role="alert" hidden></span>
+        </div>
+
+        <div class="formulario-login__campo">
+          <label class="formulario-login__etiqueta" for="contrasena">Contraseña</label>
+          <div class="formulario-login__control">
+            <img class="formulario-login__icono" src="./assets/images/icons/lock.svg" alt="" aria-hidden="true" width="20" height="20">
+            <input class="formulario-login__entrada" id="contrasena" name="password" type="password" autocomplete="current-password" required>
+            <button class="formulario-login__alternar" type="button" data-alternar-contrasena aria-controls="contrasena" aria-pressed="false" aria-label="Mostrar contraseña">
+              <img class="formulario-login__alternar-icono" src="./assets/images/icons/eye.svg" alt="" aria-hidden="true" width="20" height="20" data-icono-visible>
+              <img class="formulario-login__alternar-icono" src="./assets/images/icons/eye-off.svg" alt="" aria-hidden="true" width="20" height="20" data-icono-oculto hidden>
+            </button>
+          </div>
+          <span class="formulario-login__error" data-error-campo="password" role="alert" hidden></span>
+        </div>
+
+        <button class="formulario-login__boton" type="submit">Iniciar sesión</button>
+        <p class="formulario-login__mensaje" data-mensaje-login role="alert" hidden></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

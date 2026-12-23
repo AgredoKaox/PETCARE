@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel — PetCare</title>
+  <link rel="stylesheet" href="../css/base/variables.css">
+  <link rel="stylesheet" href="../css/base/reset.css">
+  <link rel="stylesheet" href="../css/layout/layout.css">
+  <link rel="stylesheet" href="../components/cabecera-panel.css">
+</head>
+<body>
+  <header class="cabecera-panel" data-cabecera-panel>
+    <img class="cabecera-panel__marca" src="../assets/images/logo-petcare.svg" alt="PetCare, Salud Animal" width="180" height="48">
+    <div class="cabecera-panel__usuario">
+      <span class="cabecera-panel__avatar" data-cabecera-avatar aria-hidden="true"></span>
+      <div class="cabecera-panel__datos">
+        <span class="cabecera-panel__nombre" data-cabecera-nombre>Cargando...</span>
+        <span class="cabecera-panel__rol" data-cabecera-rol>Cargando...</span>
+      </div>
+    </div>
+    <button class="cabecera-panel__boton" type="button" data-cerrar-sesion>
+      <img class="cabecera-panel__boton-icono" src="../assets/images/icons/logout.svg" alt="" aria-hidden="true" width="20" height="20">
+      <span>Cerrar sesión</span>
+    </button>
+  </header>
+
+  <main class="layout-panel" id="contenido">
+    <h1 class="layout-panel__titulo">Panel</h1>
+    <p class="layout-panel__mensaje" data-mensaje-panel role="alert" hidden></p>
+  </main>
+
+  <script type="module">
+    import {
+      borrarToken,
+      obtenerSesionActual,
+      obtenerToken
+    } from '../js/services/sesion.js';
+    import {
+      inicializarCabeceraPanel
+    } from '../js/components/cabecera-panel.js';
+    import {
+      obtenerMensajeError
+    } from '../js/utils/mensajes.js';
+
+    const cabecera = document.querySelector('[data-cabecera-panel]');
+    const mensaje = document.querySelector('[data-mensaje-panel]');
+    const token = obtenerToken();
+
+    if (!token) {
+      window.location.replace('../index.html');
+    } else {
+      try {
+        const sesion = await obtenerSesionActual(token);
+        inicializarCabeceraPanel(cabecera, {
+          nombre: sesion.usuario.nombreCompleto,
+          rol: sesion.rol
+        });
+      } catch (error) {
+        if (error.status === 401) {
+          borrarToken();
+          window.location.replace('../index.html');
+        } else {
+          mensaje.textContent = obtenerMensajeError(error);
+          mensaje.hidden = false;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

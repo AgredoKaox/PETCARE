@@ -1,0 +1,77 @@
+.cabecera-panel {
+  display: flex;
+  min-height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cabecera-panel__marca {
+  width: auto;
+  height: var(--space-10);
+}
+
+.cabecera-panel__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cabecera-panel__avatar {
+  display: inline-flex;
+  width: var(--space-8);
+  height: var(--space-8);
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+}
+
+.cabecera-panel__datos {
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecera-panel__nombre {
+  font-weight: var(--font-weight-semibold);
+}
+
+.cabecera-panel__rol {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.cabecera-panel__boton {
+  display: inline-flex;
+  min-height: var(--target-size);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-danger-700);
+  background-color: var(--color-danger-50);
+  border: var(--border-width) solid var(--color-danger-50);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.cabecera-panel__boton-icono {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .cabecera-panel {
+    flex-wrap: nowrap;
+    padding-inline: var(--space-6);
+  }
+}
