@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Ofrecer una pantalla de inicio de sesión en HTML, CSS y JavaScript que consuma la API de autenticación del backend, muestre el rol del usuario y permita cerrar sesión.
+Ofrecer una pantalla de inicio de sesión en HTML, CSS y JavaScript que consuma la API de autenticación del backend, muestre el nombre y el rol del usuario y permita cerrar sesión.
 
 ## 2. Requisitos que cubre
 
@@ -15,14 +15,21 @@ Ofrecer una pantalla de inicio de sesión en HTML, CSS y JavaScript que consuma 
 
 Incluye:
 - Página de inicio de sesión.
-- Página de panel después de iniciar sesión (muestra nombre, rol y permisos).
-- Botón de cerrar sesión.
+- Página de panel después de iniciar sesión.
+- Cabecera del panel (`cabecera-panel.html`) con nombre, rol y botón de cerrar sesión.
+- Uso interno de los permisos devueltos por la sesión para decidir qué elementos se muestran.
 
 No incluye en esta fase:
+- Sidebar del panel.
+- Pantallas de administrador, dueño y veterinario.
 - Registro de usuarios.
 - Recuperación de contraseña.
-- Dashboard con estadísticas (se implementa en otra fase).
-- Módulos de mascotas, citas ni vacunas.
+- Solicitud para ser veterinario.
+- Asignación de roles.
+- Dashboard con estadísticas.
+- Módulos de mascotas, citas, vacunas, notas o notificaciones.
+
+Las pantallas de administrador, dueño y veterinario se conservan en el repositorio, pero quedan ocultas con el atributo `hidden`. No se adaptan, conectan ni eliminan en esta fase. El panel actual solo usa la cabecera.
 
 ## 4. Ubicación de archivos
 
@@ -62,6 +69,8 @@ Base URL: `http://localhost:8080`
 | GET | `/api/auth/sesion` | Sí | Obtener usuario, rol y permisos al cargar el panel. |
 | POST | `/api/auth/logout` | Sí | Cerrar la sesión y volver al login. |
 
+No existe `POST /api/auth/registro` en esta fase. El frontend no diseña ni consume un endpoint de registro.
+
 ### Cuerpo de login
 ```json
 { "correo": "string", "password": "string" }
@@ -87,23 +96,32 @@ Todo error llega como `{ "error": "mensaje" }`.
 ## 6. Comportamiento
 
 ### Inicio de sesión
-1. El usuario escribe correo y contraseña.
+1. El usuario escribe correo electrónico y contraseña.
 2. Si los campos están vacíos, se muestra un mensaje y no se envía la petición.
 3. Se llama a `POST /api/auth/login`.
 4. Si responde `200`, se guarda el token y se redirige a `pages/panel.html`.
 5. Si responde `401`, se muestra "Correo o contraseña incorrectos" sin indicar cuál dato falló.
 6. Si no hay conexión, se muestra "No hay conexión con el servidor".
 
+El texto del campo es "Correo electrónico". No se ofrece selección de documento, selección de rol ni opción para registrarse.
+
 ### Almacenamiento del token
 - Se guarda en `sessionStorage` (no en `localStorage`), para que se borre al cerrar la pestaña.
+- `sessionStorage` se usa solo para el token de sesión.
+- Los datos de demostración que antes se guardaban en `sessionStorage` se eliminan.
+- "Recordarme" se elimina porque `sessionStorage` no conserva la sesión al cerrar la pestaña.
 - Esta decisión se documenta aquí y se revisa en `docs/04-seguridad.md` antes de la sustentación.
 
 ### Panel
 1. Al cargar, lee el token de `sessionStorage`.
 2. Si no hay token, redirige a `index.html`.
 3. Llama a `GET /api/auth/sesion` con cabecera `Authorization: Bearer <token>`.
-4. Si responde `200`, muestra nombre, rol y permisos.
+4. Si responde `200`, muestra nombre y rol.
 5. Si responde `401`, borra el token y redirige al login.
+
+La lista de permisos se usa internamente para decidir qué elementos se muestran. No se presenta como lista visible.
+
+El panel contiene solo la cabecera. El sidebar y los módulos de administrador, dueño y veterinario quedan ocultos con `hidden`; no se conectan a la API en esta fase.
 
 ### Cerrar sesión
 1. Llama a `POST /api/auth/logout` con el token.
@@ -115,13 +133,17 @@ Todo error llega como `{ "error": "mensaje" }`.
 - Usar BEM para todas las clases CSS (`formulario-login`, `formulario-login__campo`, `formulario-login--error`).
 - Sin estilos en línea ni `!important`.
 - Sin `console.log` en el código final.
+- Sin datos fijos o inventados en el HTML del alcance actual.
+- Los datos reales de nombre, rol y permisos vienen de `GET /api/auth/sesion`.
+- Los elementos de registro se eliminan del HTML del alcance actual.
+- Los elementos de recuperación de contraseña y solicitud de veterinario se eliminan del HTML del alcance actual.
 - El formulario debe poder usarse solo con teclado (Tab y Enter).
 - Los mensajes de error se anuncian con `role="alert"`.
 - Diseño responsive: funciona desde 360 px de ancho.
 
 ## 8. Criterios de aceptación
 
-1. Con credenciales válidas, el login redirige al panel y muestra el rol.
+1. Con credenciales válidas, el login redirige al panel y muestra el nombre y el rol.
 2. Con credenciales incorrectas, aparece el mensaje genérico y no se redirige.
 3. Con campos vacíos, no se envía ninguna petición.
 4. En el panel, sin token, la página redirige al login.
@@ -129,15 +151,40 @@ Todo error llega como `{ "error": "mensaje" }`.
 6. Cerrar sesión borra el token y vuelve al login.
 7. Tras cerrar sesión, `GET /api/auth/sesion` con el mismo token responde `401` (verificable con la base).
 8. Ningún mensaje de error revela si el correo existe.
+9. El panel muestra solo la cabecera; el sidebar permanece oculto.
+10. Los permisos se usan internamente y no se muestran como lista.
+11. El login no concede el rol administrador.
+12. No aparece el formulario de registro ni la opción "Recordarme".
 
-## 9. Pendientes de confirmación
+## 9. Decisiones de seguridad
 
-- Si se mostrarán los permisos como lista visible o solo se usarán internamente.
-- Si el login debe devolver también usuario, rol y permisos (hoy solo devuelve el token; el panel hace una segunda llamada a `/api/auth/sesion`).
-- Si el frontend se sirve con Live Server (`http://127.0.0.1:5500`), que ya está permitido en CORS.
+- La cuenta administradora inicial se crea una sola vez en la base de datos como cuenta semilla, fuera de la aplicación.
+- Ni el login ni el registro conceden roles.
+- Solo un administrador puede asignar roles mediante el módulo posterior de roles.
+- Ningún endpoint de esta fase asigna roles.
+- Los cambios de rol quedan registrados en `auditoria` con el tipo `cambio_rol`.
+- El login devuelve solo el token. El panel obtiene nombre, rol y permisos mediante `GET /api/auth/sesion`.
+- `sessionStorage` contiene únicamente el token de sesión; no contiene datos de demostración.
 
-## 10. Fase posterior
+## 10. Configuración de desarrollo
 
-- Dashboard con estadísticas de `vista_dashboard_usuario`.
-- Registro de usuarios y recuperación de contraseña.
-- Módulo de mascotas.
+- El frontend puede servirse con Live Server en `http://127.0.0.1:5500`; esta URL está permitida en CORS.
+
+## 11. Fuera de alcance en esta fase
+
+- Registro de usuarios.
+- Recuperación de contraseña.
+- Solicitud de veterinario.
+- Asignación de roles.
+- Módulos de mascotas.
+- Módulos de citas.
+- Módulos de vacunas.
+- Módulos de notas.
+- Módulos de notificaciones.
+- Dashboard con estadísticas.
+
+## 12. Pendientes posteriores
+
+- Módulo de roles: `docs/modulos/roles.md`.
+- Flujo de registro: `docs/modulos/registro.md`.
+- Flujo de solicitud de veterinario.
