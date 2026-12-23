@@ -367,71 +367,102 @@ El detalle técnico solo se registra en el log. Nunca se devuelve al cliente.
 
 ### Verificación con `curl`
 
-Reemplazar `<TOKEN>` por un token válido.
+Para obtener el token, iniciar sesión con la cuenta de demostración
+`laura.gomez@example.test` y la contraseña de demostración `Demo2026`:
+
+```bash
+curl -i -H "Content-Type: application/json" \
+  -d '{"correo":"laura.gomez@example.test","password":"Demo2026"}' \
+  http://localhost:8080/api/auth/login
+```
+
+La respuesta contiene `{"token":"..."}`. Reemplazar `<TOKEN>` por el valor
+del token devuelto. No escribir el token real en el documento.
 
 #### Sin token
 
-```powershell
+```bash
 curl -i http://localhost:8080/api/mascotas
 ```
 
 Debe responder `401`.
 
+Estado: `Pendiente`
+
 #### Sin permiso
 
-```powershell
+```bash
 curl -i -H "Authorization: Bearer <TOKEN_SIN_PERMISO>" http://localhost:8080/api/mascotas
 ```
 
 Debe responder `403`.
 
+Estado: `Pendiente`
+
+Nota: para verificar este criterio, retirar temporalmente el permiso
+`mascotas.gestionar_propias` del rol Usuario, obtener un token nuevo para
+ese rol, ejecutar la petición anterior y restaurar el permiso. Este
+procedimiento no se ejecuta en esta tarea.
+
 #### Listar mascotas propias
 
-```powershell
+```bash
 curl -i -H "Authorization: Bearer <TOKEN>" http://localhost:8080/api/mascotas
 ```
 
 Debe responder `200` y solo incluir mascotas activas del usuario del token.
 
+Estado: `Verificado con curl y SQL (contra la base real)`
+
 #### Consultar mascota ajena
 
-```powershell
+```bash
 curl -i -H "Authorization: Bearer <TOKEN_DUENO_A>" http://localhost:8080/api/mascotas/<ID_DUENO_B>
 ```
 
 Debe responder `404`, sin revelar que la mascota existe.
 
+Estado: `Verificado con curl y SQL (contra la base real)`
+
 #### Crear mascota
 
-```powershell
+```bash
 curl -i -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d "{\"nombre\":\"Mascota\",\"especieId\":1,\"sexo\":\"desconocido\"}" http://localhost:8080/api/mascotas
 ```
 
 Debe responder `201` y usar claves camelCase.
 
+Estado: `Verificado con curl y SQL (contra la base real)`
+
 #### Consultar catálogo
 
-```powershell
+```bash
 curl -i -H "Authorization: Bearer <TOKEN>" http://localhost:8080/api/catalogos/especies
 ```
 
 Debe responder `200` con especies y sus razas anidadas.
 
+Estado: `Verificado con curl y SQL (contra la base real)`
+
 #### Editar mascota
 
-```powershell
+```bash
 curl -i -X PUT -H "Authorization: Bearer <TOKEN>" -H "Content-Type: application/json" -d "{\"nombre\":\"Mascota editada\",\"especieId\":1,\"sexo\":\"desconocido\"}" http://localhost:8080/api/mascotas/<ID>
 ```
 
 Debe responder `200`.
 
+Estado: `Verificado con curl y SQL (contra la base real)`
+
 #### Eliminar lógicamente
 
-```powershell
+```bash
 curl -i -X DELETE -H "Authorization: Bearer <TOKEN>" http://localhost:8080/api/mascotas/<ID>
 ```
 
 Debe responder `204`.
+
+Estado: `Verificado con curl y SQL (contra la base real)`
 
 ### Verificación con SQL
 
@@ -455,6 +486,8 @@ WHERE usuario_id = <USUARIO_ID>
 
 Debe devolver como máximo 50.
 
+Estado: `Cubierto por pruebas automáticas`
+
 ```sql
 SELECT usuario_id, accion, valores_anteriores, valores_nuevos
 FROM historial_cambios
@@ -465,6 +498,43 @@ ORDER BY created_at DESC;
 
 Después de editar o eliminar, debe existir una fila `update` con
 `usuario_id` igual al usuario del token.
+
+Estado: `Verificado con curl y SQL (contra la base real)`
+
+### Criterios cubiertos por pruebas automáticas
+
+#### Especie obligatoria
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Raza incompatible
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Sexo inválido
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Peso no positivo
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Microchip duplicado
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Límite de 50 mascotas
+
+Estado: `Cubierto por pruebas automáticas`
+
+#### Preservación del microchip en edición
+
+Estado: `Cubierto por pruebas automáticas`
+
+La prueba de integración con la base real
+(`EditarMascotaServiceIntegrationTest`) verifica que
+`historial_cambios.usuario_id` coincide con el usuario del token tras una
+edición.
 
 ## 12. Pruebas previstas
 
