@@ -24,7 +24,7 @@ public class Sesion {
 	@JoinColumn(name = "usuario_id", nullable = false)
 	private Usuario usuario;
 
-	@Column(name = "token_hash", nullable = false, length = 64)
+	@Column(name = "token_hash", nullable = false, columnDefinition = "CHAR(64)")
 	private String tokenHash;
 
 	@Column(name = "dispositivo", length = 150)
