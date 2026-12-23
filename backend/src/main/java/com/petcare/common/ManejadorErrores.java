@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -20,7 +21,9 @@ import com.petcare.common.excepciones.SinPermisoException;
 public class ManejadorErrores {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ManejadorErrores.class);
-	private static final String MENSAJE_ERROR_INTERNO = "Error interno del servidor.";
+	private static final String MENSAJE_ERROR_INTERNO = "Error interno del servidor";
+	private static final String MENSAJE_SIN_PERMISO =
+			"No tienes permiso para esta acción";
 	private static final String MENSAJE_RECURSO_EXISTENTE = "El recurso ya existe.";
 
 	@ExceptionHandler(RecursoNoEncontradoException.class)
@@ -42,6 +45,12 @@ public class ManejadorErrores {
 	@ExceptionHandler(SinPermisoException.class)
 	public ResponseEntity<Map<String, String>> manejarSinPermiso(SinPermisoException excepcion) {
 		return responder(HttpStatus.FORBIDDEN, excepcion.getMessage());
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<Map<String, String>> manejarAccesoDenegado(
+			AccessDeniedException excepcion) {
+		return responder(HttpStatus.FORBIDDEN, MENSAJE_SIN_PERMISO);
 	}
 
 	@ExceptionHandler(DataAccessException.class)

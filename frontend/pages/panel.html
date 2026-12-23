@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/base/reset.css">
   <link rel="stylesheet" href="../css/layout/layout.css">
   <link rel="stylesheet" href="../components/cabecera-panel.css">
+  <link rel="stylesheet" href="../components/dashboard-usuario.css">
 </head>
 <body>
   <header class="cabecera-panel" data-cabecera-panel>
@@ -28,6 +29,55 @@
   <main class="layout-panel" id="contenido">
     <h1 class="layout-panel__titulo">Panel</h1>
     <p class="layout-panel__mensaje" data-mensaje-panel role="alert" hidden></p>
+
+    <section class="dashboard-usuario" data-dashboard-usuario
+      aria-labelledby="dashboard-usuario-titulo">
+      <h2 class="dashboard-usuario__titulo" id="dashboard-usuario-titulo">
+        Resumen
+      </h2>
+      <p class="dashboard-usuario__aviso" data-dashboard-aviso></p>
+      <p class="dashboard-usuario__carga" data-dashboard-carga hidden></p>
+      <p class="dashboard-usuario__error" data-dashboard-error role="alert" hidden></p>
+
+      <div class="dashboard-usuario__grid" data-dashboard-datos hidden>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="totalMascotas"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="totalMascotas"></strong>
+        </article>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="citasProximas7d"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="citasProximas7d"></strong>
+        </article>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="vacunasPendientes30d"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="vacunasPendientes30d"></strong>
+        </article>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="vacunasVencidas"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="vacunasVencidas"></strong>
+        </article>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="tratamientosActivos"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="tratamientosActivos"></strong>
+        </article>
+        <article class="dashboard-usuario__kpi">
+          <span class="dashboard-usuario__etiqueta"
+            data-dashboard-etiqueta="alertasPendientes"></span>
+          <strong class="dashboard-usuario__valor"
+            data-dashboard-valor="alertasPendientes"></strong>
+        </article>
+      </div>
+    </section>
   </main>
 
   <script type="module">
@@ -40,11 +90,15 @@
       inicializarCabeceraPanel
     } from '../js/components/cabecera-panel.js';
     import {
+      inicializarDashboardPropietario
+    } from '../js/components/dashboard-propietario.js';
+    import {
       obtenerMensajeError
     } from '../js/utils/mensajes.js';
 
     const cabecera = document.querySelector('[data-cabecera-panel]');
     const mensaje = document.querySelector('[data-mensaje-panel]');
+    const dashboard = document.querySelector('[data-dashboard-usuario]');
     const token = obtenerToken();
 
     if (!token) {
@@ -56,6 +110,9 @@
           nombre: sesion.usuario.nombreCompleto,
           rol: sesion.rol
         });
+        if (sesion.permisos.includes('dashboard.ver_propio')) {
+          await inicializarDashboardPropietario(dashboard, token);
+        }
       } catch (error) {
         if (error.status === 401) {
           borrarToken();
